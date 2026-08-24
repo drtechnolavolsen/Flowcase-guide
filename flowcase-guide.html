@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flowcase – Grunnleggende opplæring</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f5f5f5;
+    color: #1a1a1a;
+    line-height: 1.65;
+  }
+
+  /* ── TOP BANNER ── */
+  .hero {
+    background: linear-gradient(135deg, #005b96 0%, #003d66 100%);
+    color: #fff;
+    padding: 36px 48px 32px;
+  }
+  .hero h1 { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.5px; }
+  .hero p  { margin-top: 8px; font-size: 1rem; opacity: .85; max-width: 680px; }
+
+  /* ── TAB NAV ── */
+  .nav {
+    background: #fff;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 0 48px;
+    display: flex;
+    gap: 4px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,0,0,.06);
+  }
+  .nav button {
+    display: inline-block;
+    padding: 14px 20px;
+    font-size: .95rem;
+    font-weight: 600;
+    color: #444;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    transition: color .15s, border-color .15s;
+    font-family: inherit;
+  }
+  .nav button:hover { color: #005b96; border-color: #b8d4e8; }
+  .nav button.active { color: #005b96; border-color: #005b96; }
+
+  /* ── MAIN ── */
+  main { max-width: 960px; margin: 0 auto; padding: 40px 24px 80px; transition: max-width .2s; }
+  main.wide { max-width: 1400px; }
+
+  /* ── CHAPTER ── */
+  .chapter {
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.07);
+    margin-bottom: 32px;
+    overflow: hidden;
+    display: none;
+  }
+  .chapter.active { display: block; }
+
+  .chapter-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 28px 36px;
+    border-bottom: 1px solid #e8e8e8;
+  }
+  .chapter-number {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #fff;
+    background: #005b96;
+    border-radius: 50%;
+    width: 52px; height: 52px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .chapter-header h2 { font-size: 1.45rem; font-weight: 700; color: #003d66; }
+  .chapter-header p  { font-size: .95rem; color: #666; margin-top: 2px; }
+  .chapter-body { padding: 28px 36px; }
+
+  /* ── SECTION ── */
+  .section { margin-bottom: 32px; }
+  .section:last-child { margin-bottom: 0; }
+  .section h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #005b96;
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #e0eef6;
+  }
+  .section p { margin-bottom: 10px; color: #333; }
+
+  /* ── STEP LIST ── */
+  .steps { list-style: none; counter-reset: step; }
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding: 10px 14px 10px 52px;
+    background: #f7fbff;
+    border-left: 3px solid #005b96;
+    border-radius: 4px;
+    margin-bottom: 10px;
+    font-size: .95rem;
+  }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #005b96;
+    color: #fff;
+    font-weight: 700;
+    font-size: .8rem;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── TIPS / ALERTS ── */
+  .tip {
+    display: flex;
+    gap: 14px;
+    background: #fffbea;
+    border-left: 4px solid #f5a623;
+    border-radius: 4px;
+    padding: 14px 18px;
+    margin-top: 16px;
+    font-size: .92rem;
+    color: #5a4a00;
+  }
+  .tip-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 1px; }
+
+  .note {
+    display: flex;
+    gap: 14px;
+    background: #eef6ff;
+    border-left: 4px solid #005b96;
+    border-radius: 4px;
+    padding: 14px 18px;
+    margin-top: 16px;
+    font-size: .92rem;
+    color: #1a3a55;
+  }
+  .note-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── FIELD TABLE ── */
+  .field-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .92rem; }
+  .field-table th {
+    background: #003d66;
+    color: #fff;
+    text-align: left;
+    padding: 10px 14px;
+    font-weight: 600;
+  }
+  .field-table td { padding: 9px 14px; border-bottom: 1px solid #e8e8e8; vertical-align: top; }
+  .field-table tr:last-child td { border-bottom: none; }
+  .field-table tr:nth-child(even) td { background: #f5faff; }
+  .req {
+    display: inline-block;
+    background: #d9001e;
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+    letter-spacing: .3px;
+  }
+  .opt {
+    display: inline-block;
+    background: #6a6a6a;
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+  }
+
+  /* ── TAG GRID ── */
+  .tag-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .tag {
+    background: #e0eef6;
+    color: #003d66;
+    font-size: .85rem;
+    font-weight: 600;
+    padding: 5px 13px;
+    border-radius: 20px;
+  }
+
+  /* ── PREV / NEXT NAV ── */
+  .page-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    gap: 12px;
+  }
+  .page-nav button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border: 2px solid #005b96;
+    background: #fff;
+    color: #005b96;
+    font-size: .95rem;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+    font-family: inherit;
+  }
+  .page-nav button:hover { background: #005b96; color: #fff; }
+  .page-nav button:disabled { opacity: .3; cursor: default; pointer-events: none; }
+  .page-nav .page-indicator {
+    font-size: .88rem;
+    color: #888;
+    white-space: nowrap;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 32px;
+    font-size: .85rem;
+    color: #888;
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Flowcase – Grunnleggende opplæring</h1>
+  <p>Kom i gang med Flowcase – velg en seksjon i menyen nedenfor.</p>
+  <ul style="margin-top:10px;padding-left:20px;opacity:.85;font-size:1.0rem;line-height:2;">
+    <li>Hold CV-en oppdatert</li>
+    <li>Bygg tilbud</li>
+    <li>Legg inn referanseprosjekter</li>
+  </ul>
+  <p style="margin-top:12px;font-size:.9rem;opacity:.8;">Hva du har tilgang til avhenger av din brukerrolle. Se <a href="#" onclick="showTab(3);return false;" style="color:#90cdf4;">rettighetsoversikten i seksjon 4</a> for en fullstendig oversikt. Kun administratorer kan endre roller på brukere.</p>
+</div>
+
+<!-- TAB NAV -->
+<nav class="nav">
+  <button onclick="showTab(0)" class="active" id="tab0">1 · Egen CV</button>
+  <button onclick="showTab(1)" id="tab1">2 · Tilbud</button>
+  <button onclick="showTab(2)" id="tab2">3 · Referanseprosjekter</button>
+  <button onclick="showTab(3)" id="tab3">4 · Administratorer</button>
+</nav>
+
+<main>
+
+  <!-- ══════════════════════════════════════
+       KAPITTEL 1 – EGEN CV
+  ══════════════════════════════════════ -->
+  <div class="chapter active" id="chapter0">
+    <div class="chapter-header">
+      <div class="chapter-number">1</div>
+      <div>
+        <h2>Egen CV</h2>
+        <p>Slik holder du CV-profilen din oppdatert i Flowcase</p>
+      </div>
+    </div>
+    <div class="chapter-body">
+
+      <div class="section">
+        <h3>Logg inn og finn profilen din</h3>
+        <p>Gå til <strong>olavolsen.flowcase.com</strong> – du er allerede innlogget via SSO og trenger ikke passord. Bare klikk på profilbildet øverst til høyre og velg <em>Min CV</em>.</p>
+        <ul class="steps">
+          <li>Åpne <strong><a href="https://olavolsen.flowcase.com" target="_blank">olavolsen.flowcase.com</a></strong> i nettleseren</li>
+          <li>Du logges inn automatisk med jobb-kontoen din via SSO – ingen passord nødvendig</li>
+          <li>Velg <em>Min CV</em> fra menyen øverst til høyre</li>
+        </ul>
+        <div class="note">
+          <div class="note-icon">ℹ️</div>
+          <div>SSO (Single Sign-On) betyr at Flowcase bruker samme innlogging som Office 365 og e-posten din. Hvis du er logget inn på maskinen med jobb-kontoen, kommer du rett inn.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Personlige felt</h3>
+        <p>Dette er feltene du finner øverst i Min CV. Navn og e-post hentes automatisk fra jobb-kontoen via SSO – resten fyller du inn selv:</p>
+        <table class="field-table">
+          <thead>
+            <tr><th>Felt</th><th>Tips</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Profilbilde</strong></td><td>Profesjonelt bilde, helst nøytral bakgrunn. Klikk på bildesirkelen for å laste opp.</td><td><span class="req">Påkrevd</span></td></tr>
+            <tr><td><strong>Navn</strong></td><td>Hentes automatisk fra jobb-kontoen – kan ikke endres her.</td><td><span class="opt">Auto</span></td></tr>
+            <tr><td><strong>Fødselsår</strong></td><td>Kun årstall – brukes til å beregne alder i CV-eksport.</td><td><span class="req">Påkrevd</span></td></tr>
+            <tr><td><strong>Epost</strong></td><td>Hentes automatisk fra jobb-kontoen.</td><td><span class="opt">Auto</span></td></tr>
+            <tr><td><strong>Tittel</strong></td><td>Din stillingstittel, f.eks. «Senior Rådgiver». Feltet viser <em style="color:#c0392b">Ikke oversatt</em> inntil engelsk versjon er lagt inn – se tips nedenfor.</td><td><span class="req">Påkrevd</span></td></tr>
+            <tr><td><strong>Telefon</strong></td><td>Mobilnummer, f.eks. +47 971 59 758.</td><td><span class="req">Påkrevd</span></td></tr>
+            <tr><td><strong>Bosted</strong></td><td>By/sted, f.eks. «Levanger». Disse korte feltene må oversettes manuelt – se seksjonen om AI-oversettelse nedenfor.</td><td><span class="req">Påkrevd</span></td></tr>
+          </tbody>
+        </table>
+        <div class="tip">
+          <div class="tip-icon">💡</div>
+          <div><strong>Slik oversetter du et felt:</strong> Klikk på <em style="color:#c0392b">Ikke oversatt</em>-teksten – feltet utvider seg og viser <em>Engelsk versjon</em> med en <em>Oversett ✦</em>-knapp. Klikk <em>Oversett ✦</em> og AI foreslår en engelsk tekst. Klikk <em>Bruk oversettelse</em> for å lagre den, eller <em>Prøv igjen</em> for et nytt forslag. Du kan også skrive inn teksten manuelt i det engelske feltet. Merk: AI-oversettelsen er et forslag – verifiser at innholdet er korrekt før du lagrer.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Prosjekterfaring</h3>
+        <p>Her legger du inn prosjekter du har jobbet på. Dette er gjerne den viktigste delen av CV-en – den vises direkte i tilbud.</p>
+        <ul class="steps">
+          <li>Klikk <em>+ Legg til ny prosjekterfaring</em> under Prosjekterfaring</li>
+          <li>I feltet <strong>Kundens navn</strong> – søk på kunden eller skriv inn et nytt navn</li>
+          <li>I feltet <strong>Prosjektnavn</strong> – søk på navn eller ID. Hvis prosjektet finnes som referanseprosjekt vises det med et mappeikon i listen – velg det for å koble CV-en til det eksisterende referanseprosjektet</li>
+          <li>Når et kjent prosjekt er valgt endres knappen til <strong>Synkroniser prosjektdata</strong> – klikk den for å hente inn felles prosjektdata automatisk</li>
+          <li>Fyll deretter ut <em>din</em> rolle, periode og beskrivelse på norsk</li>
+          <li>Bruk AI-oversettelse for å lage engelsk versjon (se egen seksjon nedenfor)</li>
+          <li>Lagre og forhåndsvis med knappen <em>Forhåndsvis CV</em></li>
+        </ul>
+        <div class="tip">
+          <div class="tip-icon">💡</div>
+          <div><strong>«Vis data fra andre CV-er»</strong> – huk av for å se hvordan kolleger som jobbet på samme prosjekt har beskrevet det. Nyttig som inspirasjon, men skriv alltid din egen leveranse med egne ord.</div>
+        </div>
+        <div class="note">
+          <div class="note-icon">ℹ️</div>
+          <div><strong>Bygningsikon</strong> ved kundenavn = kunden er registrert i systemet. <strong>Mappeikon</strong> ved prosjektnavn = prosjektet finnes som referanseprosjekt. Bruk alltid disse når de finnes – det sikrer at CV-en din er koblet til riktig referanseprosjekt og holdes oppdatert.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Utdannelse</h3>
+        <p>Legg inn høyere utdanning og relevante kurs fra studietiden. For hver grad:</p>
+        <ul class="steps">
+          <li>Klikk <em>+ Legg til utdannelse</em></li>
+          <li>Fyll inn institusjon, grad/tittel og periode (fra–til år)</li>
+          <li>Legg gjerne til en kort beskrivelse av spesialiseringen</li>
+          <li>Bruk AI-oversettelse for engelsk versjon</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Arbeidserfaring</h3>
+        <p>Her registrerer du stillinger og arbeidsforhold – altså <em>hvor</em> du har jobbet, ikke enkeltprosjekter. Ansettelsen i Dr.techn. Olav Olsen er allerede lagt inn.</p>
+        <ul class="steps">
+          <li>Klikk <em>+ Legg til ny arbeidserfaring</em> for å legge til tidligere arbeidsgivere</li>
+          <li>Fyll inn arbeidsgiver, stillingstittel og periode</li>
+          <li>Bruk AI-oversettelse for engelsk versjon</li>
+        </ul>
+        <p style="margin-top:14px;">For hvert innslag kan du styre hva som vises i CV-en:</p>
+        <table class="field-table">
+          <thead><tr><th>Valg</th><th>Hva det gjør</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Ta med i CV</strong> ☑</td><td>Huk av for at arbeidsforholdet skal vises i CV-eksport og tilbud. Huk av for Dr.techn. Olav Olsen er allerede på.</td></tr>
+            <tr><td><strong>Fremhev</strong> ⭐</td><td>Markerer innslaget som ekstra viktig. Brukes når du skreddersyr CV-en i et tilbud – se seksjon 2 for detaljer.</td></tr>
+            <tr><td><strong>Sorter listen</strong></td><td>Dra og slipp postene i ønsket rekkefølge.</td></tr>
+          </tbody>
+        </table>
+        <div class="note">
+          <div class="note-icon">ℹ️</div>
+          <div>Fokuser på å holde <em>prosjekterfaringene</em> oppdatert – det er de som brukes aktivt i tilbud. Arbeidserfaring gir kontekst og bør være komplett, men trenger sjeldnere oppdatering.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Språk</h3>
+        <p>Oppgi alle språk du behersker med nivå. Legg til et språk ved å klikke <em>+ Legg til språk</em> og velg nivå fra rullegardinmenyen:</p>
+        <ul class="steps">
+          <li>Morsmål – f.eks. Norsk</li>
+          <li>Flytende – f.eks. Engelsk</li>
+          <li>Grunnleggende – andre språk du har noe kjennskap til</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Kurs</h3>
+        <p>Legg inn både interne kurs (f.eks. BIM-opplæring i regi av firmaet) og eksterne kurs (fagkurs, HMS-kurs, sertifiseringer osv.). For hvert kurs:</p>
+        <ul class="steps">
+          <li>Klikk <em>+ Legg til kurs</em></li>
+          <li>Fyll inn kursnavn, arrangør og år</li>
+          <li>Legg til en kort beskrivelse om relevant – Flowcase kan oversette automatisk med AI</li>
+        </ul>
+        <div class="tip">
+          <div class="tip-icon">💡</div>
+          <div>Har du tatt HMS-kort, BIM-kurs, kranførerbevis eller lignende? Legg det inn – det kan være utslagsgivende i offentlige tilbud med krav til kompetansebevis.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>AI-oversettelse</h3>
+        <p>Flowcase har innebygd AI som kan oversette innholdet ditt til engelsk. Dette gjelder alle tekstfelt i CV-en – sammendrag, prosjektbeskrivelser, utdanning, arbeidserfaring og kurs.</p>
+        <ul class="steps">
+          <li>Åpne et tekstfelt (f.eks. «Om den ansatte» eller en prosjektbeskrivelse)</li>
+          <li>Skriv inn den norske teksten og lagre</li>
+          <li>Klikk <em>Oversett ✦</em> nederst i feltet – AI lager et engelsk utkast i kolonnen til høyre</li>
+          <li>Gjennomgå og juster oversettelsen om nødvendig, og lagre</li>
+        </ul>
+        <p style="margin-top:12px;">Du kan også bruke disse AI-funksjonene på den norske teksten:</p>
+        <table class="field-table" style="margin-top:8px;">
+          <thead><tr><th>Knapp</th><th>Hva den gjør</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Oversett ✦</strong></td><td>Lager engelsk versjon av den norske teksten automatisk</td></tr>
+            <tr><td><strong>Forkort tekst ✦</strong></td><td>Korter ned teksten – nyttig om beskrivelsen er for lang</td></tr>
+            <tr><td><strong>Korrekturles ✦</strong></td><td>Sjekker grammatikk og språk i den norske teksten</td></tr>
+          </tbody>
+        </table>
+        <div class="note">
+          <div class="note-icon">ℹ️</div>
+          <div>Trenger du CV på engelsk? Gå gjennom alle seksjoner og klikk <em>Oversett ✦</em> på hvert felt. For korte felt som Tittel anbefales det å skrive inn oversettelsen manuelt. Bosted gir ikke mening å oversette – bare fyll inn samme verdi på begge språk.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Hold CV-en oppdatert</h3>
+        <p>Sett av noen minutter etter hvert avsluttet prosjekt eller gjennomført kurs for å oppdatere profilen. En oppdatert CV er det viktigste bidraget du kan gi til neste tilbud.</p>
+      </div>
+
+    </div>
+
+    <div style="padding: 20px 36px 32px;">
+      <div class="page-nav">
+        <button disabled>← Forrige</button>
+        <span class="page-indicator">Side 1 av 4</span>
+        <button onclick="showTab(1)">Neste: Tilbud →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       KAPITTEL 2 – TILBUD
+  ══════════════════════════════════════ -->
+  <div class="chapter" id="chapter1">
+    <div class="chapter-header">
+      <div class="chapter-number">2</div>
+      <div>
+        <h2>Tilbud</h2>
+        <p>Slik setter du sammen og eksporterer CV-er til et tilbud</p>
+      </div>
+    </div>
+    <div class="chapter-body">
+
+      <div class="section">
+        <h3>Hva er et tilbud i Flowcase?</h3>
+        <p>I Flowcase samler du utvalgte CV-er og referanseprosjekter i et tilbud, tilpasser dem til oppdraget og eksporterer alt til Word eller PDF.</p>
+        <div class="note">
+          <div class="note-icon">ℹ️</div>
+          <div><strong>Mangler du tilgang til å opprette tilbud?</strong> Ta kontakt med en av <a href="#" onclick="showTab(3);return false;">Flowcase-administratorene</a>, så får de satt opp tilgangen din.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Opprett et nytt tilbud</h3>
+        <ul class="steps">
+          <li>Gå til <em>Tilbud</em> i venstremenyen og klikk <em>+ Nytt tilbud</em></li>
+          <li>Du får opp dialogen <strong>Opprett nytt tilbud</strong> med to valg – se tabellen nedenfor</li>
+          <li>Velg tilbudstype og klikk <em>Velg tilbudstype</em></li>
+          <li>Neste dialog ber om <strong>Tittel</strong> og <strong>Språk</strong>:<br>
+            &nbsp;&nbsp;– <em>Tittel:</em> bruk firmaets navnekonvensjon: <code>T26-xxx - Prosjektnavn</code>, der <code>T26</code> er år, <code>xxx</code> er løpenummer og siste del er prosjektnavnet – f.eks. <code>T26-042 - Nadderud stadion</code><br>
+            &nbsp;&nbsp;– <em>Språk:</em> velg Norsk eller Engelsk – styrer hvilke språkversjoner av CV-ene som brukes i eksport<br>
+            Klikk <em>Opprett</em></li>
+        </ul>
+        <table class="field-table" style="margin-top:16px;">
+          <thead><tr><th>Tilbudstype</th><th>Hva det innebærer</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>AI-assistert tilbud</strong> ✦</td>
+              <td>Importer krav automatisk, få bemanningsforslag og løpende samsvarskontroll under tilpasning. Merk: det er et begrenset antall AI-assisterte tilbud per periode – kontroller gjenværende kvote før du velger dette.</td>
+            </tr>
+            <tr>
+              <td><strong>Standard tilbud</strong></td>
+              <td>Tilpass CV-er og prosjekter manuelt uten agentstøtte. Alltid tilgjengelig – anbefales for de fleste oppdrag.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="tip">
+          <div class="tip-icon">💡</div>
+          <div>For vanlige tilbud velger du <strong>Standard tilbud</strong>. Spar AI-assistansen til de mest krevende utlysningene med mange krav som skal matches mot kompetanse.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Tilbudsinnstillinger</h3>
+        <p>Etter at tilbudet er opprettet ser du en sidepanel med innstillinger. Sjekk disse før du begynner å legge til folk:</p>
+        <table class="field-table">
+          <thead><tr><th>Felt</th><th>Hva du skal gjøre</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Tilbud</strong></td><td>Tittelen du satte ved opprettelse. Klikk <em>Endre</em> om den må korrigeres.</td></tr>
+            <tr><td><strong>Eier</strong></td><td>Den som oppretter tilbudet er automatisk eier. Klikk <em>Endre</em> for å overføre eierskap ved behov.</td></tr>
+            <tr><td><strong>Status</strong></td><td>Sett til <em>Valg av ressurser</em> mens du setter sammen teamet. Oppdater statusen underveis.</td></tr>
+            <tr><td><strong>Språk</strong></td><td>Velg norsk eller engelsk – styrer hvilken språkversjon av CV-ene som brukes i eksport.</td></tr>
+            <tr><td><strong>CV-mal for tilbudet</strong></td><td style="color:#c0392b;font-weight:600;">Velg alltid <em>CV OO 2026 - Tilbud</em>. Feil mal gir feil layout i eksport. Egendefinert mal kan brukes dersom kunden krever et spesielt format.</td></tr>
+            <tr><td><strong>Referanse-mal for tilbudet</strong></td><td>La stå på <em>Standardmal</em> med mindre noe annet er avtalt.</td></tr>
+          </tbody>
+        </table>
+        <div class="tip">
+          <div class="tip-icon">💡</div>
+          <div><strong>Viktig:</strong> Sjekk alltid at <em>CV-mal for tilbudet</em> er satt til <strong>CV OO 2026 - Tilbud</strong> før du eksporterer. Feil mal gir feil layout – du må da bytte mal og eksportere på nytt. Egendefinert mal kan brukes ved behov.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Legg til folk i tilbudet</h3>
+        <p>I tilbudsvisningen ser du alle ansatte som kort. De som allerede er lagt til vises med <em>I tilbudet</em>, de som ikke er lagt til vises med knappen <strong>Kopier til tilbud</strong>.</p>
+        <ul class="steps">
+          <li>Bla gjennom listen eller søk på navn, rolle eller kompetanse-tagg</li>
+          <li>Klikk <em>Kopier til tilbud</em> på kortet til den du vil ha med</li>
+          <li>Personen dukker opp i listen <em>Skreddersydde kopier</em> i høyre sidepanel</li>
+          <li>Gjenta for alle som skal inn i tilbudet</li>
+        </ul>
+        <div class="note">
+          <div class="note-icon">ℹ️</div>
+          <div><strong>«Kopier til tilbud»</strong> lager en kopi av master-CV-en som tilhører dette tilbudet. Alle endringer du gjør inne i tilbudet påvirker kun tilbudskopien – master-CV-en til personen forblir uendret.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Eksterne CV-er og underleverandører</h3>
+        <p>Dersom tilbudet inkluderer personer utenfor Olav Olsen – for eksempel fra underleverandører eller samarbeidspartnere – må en <a href="#" onclick="showTab(3);return false;">administrator</a> først opprette en ekstern brukerkonto i Flowcase. Den eksterne brukeren får tilgang til sin egen CV via en personlig lenke, og ser ikke noe annet enn sin egen profil. Når kontoen er opprettet, kan CV-en fylles ut og kopieres inn i tilbudet med <em>Kopier til tilbud</em> på samme måte som for egne ansatte.</p>
+      </div>
+
+      <div class="section">
+        <h3>Skreddersy CV-ene til oppdraget</h3>
+        <p>Etter at folk er kopiert inn finner du dem under <em>Skreddersydde kopier</em> i sidepanelet. Klikk <em>Skreddersys</em> ved siden av en person for å åpne tilbudskopien:</p>
+        <ul class="steps">
+          <li>Skjul prosjekter og erfaring som ikke er relevant for dette oppdraget</li>
+          <li>Juster rekkefølgen – det mest relevante øverst</li>
+          <li>Endre eller tilpass sammendrag/bio spesifikt for oppdraget</li>
+          <li>Lagre – endringene påvirker kun denne tilbudskopien, ikke master-CV-en. Ønsker du å sende endringene tilbake til master-CV-en, bruker du knappen <em>Send endringer til Master CV-en</em> som vises på CV-kortet inne i tilbudet.</li>
+        </ul>
+        <div class="tip">
+          <div class="tip-icon">💡</div>
+          <div>Vil du se ferdig resultat? Klikk <em>Last ned</em> ved siden av personen i sidepanelet for å laste ned CV-en slik den vil se ut i tilbudet.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Del tilbudet med andre</h3>
+        <p>Flere kan jobbe på det samme tilbudet samtidig. Klikk <em>Del tilbudet</em> i sidepanelet for å åpne delingsdialogen:</p>
+        <ul class="steps">
+          <li>Søk etter kollegaer i feltet <em>Brukere med tilgang</em> og legg dem til</li>
+          <li>Under <em>Tilbudseier</em> kan du overføre eierskap til en annen person om nødvendig – klikk <em>Endre</em></li>
+          <li>Klikk <em>Ferdig med å dele tilbud</em> når du er ferdig</li>
+        </ul>
+        <div class="note">
+          <div class="note-icon">ℹ️</div>
+          <div>Ekstern deling (utenfor firmaet) er ikke aktivert som standard. Trenger du å dele med eksterne, ta kontakt med en <a href="#" onclick="showTab(3);return false;">administrator</a> for å få dette skrudd på.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Legg til referanseprosjekter</h3>
+        <p>Gå til fanen <em>Referanseprosjekter</em> inne i tilbudet og legg til de prosjektene som passer best til oppdraget. Se seksjon 3 for mer om referanseprosjekter.</p>
+
+        <div style="margin-top:18px;border:2px solid #f5a623;border-radius:8px;overflow:hidden;">
+          <div style="background:#f5a623;color:#fff;padding:10px 18px;font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:8px;">
+            ⚠️ Viktig: «Fremhev» styrer plasseringen i referanseprosjektlisten
+          </div>
+          <div style="padding:18px 20px;background:#fffbea;">
+            <p style="color:#5a4a00;margin-bottom:16px;font-size:.93rem;">Når du skreddersyr en CV i tilbudet avgjør kombinasjonen av <em>Ta med i CV</em> og <em>Fremhev</em> ⭐ hvor prosjektet dukker opp:</p>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:220px;background:#fff;border:1px solid #e0e0e0;border-radius:6px;padding:14px 16px;">
+                <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+                  <label style="display:flex;align-items:center;gap:8px;font-size:.92rem;"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;background:#6c63ff;border-radius:3px;">✔</span><span style="color:#333;">Ta med i CV</span></label>
+                  <label style="display:flex;align-items:center;gap:8px;font-size:.92rem;"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;background:#6c63ff;border-radius:3px;">✔</span><span style="color:#333;">Fremhev ⭐</span></label>
+                </div>
+                <div style="background:#d1fae5;color:#065f46;border-radius:4px;padding:8px 12px;font-size:.88rem;font-weight:600;">✅ Vises i hoveddelen av referanseprosjektlisten</div>
+              </div>
+              <div style="flex:1;min-width:220px;background:#fff;border:1px solid #e0e0e0;border-radius:6px;padding:14px 16px;">
+                <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+                  <label style="display:flex;align-items:center;gap:8px;font-size:.92rem;"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;background:#6c63ff;border-radius:3px;">✔</span><span style="color:#333;">Ta med i CV</span></label>
+                  <label style="display:flex;align-items:center;gap:8px;font-size:.92rem;"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;background:#ddd;border-radius:3px;color:#aaa;">–</span><span style="color:#888;">Fremhev (ikke avhuket)</span></label>
+                </div>
+                <div style="background:#fee2e2;color:#991b1b;border-radius:4px;padding:8px 12px;font-size:.88rem;font-weight:600;">⚠️ Havner under «Mindre/eldre/andre prosjekter»</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Eksporter tilbudet</h3>
+        <ul class="steps">
+          <li>Klikk <em>Velg en mal</em> i sidepanelet og velg riktig mal</li>
+          <li>Last ned CV-ene enkeltvis via <em>Last ned</em> i sidepanelet, eller eksporter samlet</li>
+          <li>Sjekk at sidebrytninger og bilder ser riktige ut før tilbudet sendes</li>
+        </ul>
+        <div class="note">
+          <div class="note-icon">ℹ️</div>
+          <div><strong>Tilbudsbrev lages ikke i Flowcase.</strong> Flowcase leverer CV-er og referanseprosjekter – selve tilbudsbrevet må skrives og settes sammen utenom systemet, f.eks. i Word.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="padding: 20px 36px 32px;">
+      <div class="page-nav">
+        <button onclick="showTab(0)">← Forrige: Egen CV</button>
+        <span class="page-indicator">Side 2 av 4</span>
+        <button onclick="showTab(2)">Neste: Referanseprosjekter →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       KAPITTEL 3 – REFERANSEPROSJEKTER
+  ══════════════════════════════════════ -->
+  <div class="chapter" id="chapter2">
+    <div class="chapter-header">
+      <div class="chapter-number">3</div>
+      <div>
+        <h2>Referanseprosjekter</h2>
+        <p>Slik legger du inn og vedlikeholder referanseprosjekter</p>
+      </div>
+    </div>
+    <div class="chapter-body">
+
+      <div class="section">
+        <h3>Hva er et referanseprosjekt?</h3>
+        <p>Et referanseprosjekt beskriver et oppdrag firmaet har utført – ikke én persons erfaring, men <em>prosjektet som helhet</em>. Det brukes i tilbud for å vise at vi har gjort lignende arbeid før.</p>
+      </div>
+
+      <div class="section">
+        <h3>Opprett et nytt referanseprosjekt</h3>
+        <p>Nye referanseprosjekter opprettes via dialogen <em>Lag utkast til referanseprosjekt</em>.</p>
+        <ul class="steps">
+          <li>Gå til <em>Referanseprosjekter</em> i venstremenyen og klikk <em>+ Nytt referanseprosjekt</em></li>
+          <li>
+            Søk opp kunden i feltet <em>Offisiell kundeliste</em>. Velg riktig kunde fra listen som dukker opp.
+            <div class="note" style="margin-top:10px;">
+              <div class="note-icon">ℹ️</div>
+              <div><strong>Finner du ikke kunden?</strong> Kunden må opprettes i <em>Referansekunder</em> før du kan gå videre. Dette kan gjøres av alle med rettigheter til å opprette referanseprosjekter.</div>
+            </div>
+          </li>
+          <li>Klikk <em>Neste</em> og fyll ut prosjektdetaljene (se feltguide nedenfor)</li>
+          <li>Fyll ut <em>Introduksjon til prosjekt</em> – bruk gjerne AI-oversettelse for å lage engelsk versjon</li>
+          <li>Legg til kollegaer via <em>CV-er med dette prosjektet → Legg til prosjekt i CV-er</em></li>
+          <li>Flytt prosjektet til <em>Klar til gjennomgang</em> når det er ferdig utfylt, slik at en person med rollen Referanseansvarlig kan publisere det</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Status-arbeidsflyt</h3>
+        <p>Hvert referanseprosjekt har en statuslinje øverst i editoren som viser hvor langt prosjektet har kommet:</p>
+        <div style="display:flex;gap:0;margin:16px 0;border-radius:6px;overflow:hidden;font-size:.9rem;font-weight:600;">
+          <div style="background:#e8f0fe;color:#1a56db;padding:10px 22px;flex:1;text-align:center;">Utkast</div>
+          <div style="background:#d1fae5;color:#065f46;padding:10px 22px;flex:1;text-align:center;">Klar til gjennomgang</div>
+          <div style="background:#005b96;color:#fff;padding:10px 22px;flex:1;text-align:center;">Publisert internt</div>
+        </div>
+        <p>Som vanlig bruker setter du prosjektet til <em>Klar til gjennomgang</em>. En person med rollen <em>Referanseansvarlig</em> godkjenner og publiserer det internt slik at det er søkbart i tilbud.</p>
+      </div>
+
+      <div class="section">
+        <h3>Feltguide – referanseprosjekt</h3>
+        <table class="field-table">
+          <thead>
+            <tr><th>Felt</th><th>Beskrivelse</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Prosjektnavn</strong></td><td>Offisielt navn på prosjektet</td><td><span class="req">Påkrevd</span></td></tr>
+            <tr><td><strong>Prosjekt-ID</strong></td><td>Internt prosjektnummer fra Maconomy/Invo</td><td><span class="opt">Valgfri</span></td></tr>
+            <tr><td><strong>Varighet (Fra / Til)</strong></td><td>Oppgi måned og år (MM/ÅÅÅÅ) for start og slutt</td><td><span class="req">Påkrevd</span></td></tr>
+            <tr><td><strong>Prosjekttype</strong></td><td>Velg fra selskapets godkjente liste: Dambruddsbølgeberegning, Detaljprosjektering, Flomberegning, For- og detaljprosjektering, Forprosjekt, Konseptstudie, Revurdering, Risikovurdering, Skisseprosjekt, Tilbudsprosjektering</td><td><span class="opt">Anbefalt</span></td></tr>
+            <tr><td><strong>Kontrakttype</strong></td><td>F.eks. totalentreprise, delte entrepriser, rådgivning</td><td><span class="opt">Anbefalt</span></td></tr>
+            <tr><td><strong>Prosjektets lokasjon – Land</strong></td><td>Landet der prosjektet ble gjennomført</td><td><span class="opt">Anbefalt</span></td></tr>
+            <tr><td><strong>Selskapets timeforbruk</strong></td><td>Antall timer Olav Olsen brukte på prosjektet</td><td><span class="opt">Valgfri</span></td></tr>
+            <tr><td><strong>Prosjektets kostnad</strong></td><td>Fritekst – total prosjektkostnad (eks. MVA)</td><td><span class="opt">Valgfri</span></td></tr>
+            <tr><td><strong>Selskapets del av kostnader</strong></td><td>Vår andel av prosjektkostnaden</td><td><span class="opt">Valgfri</span></td></tr>
+            <tr><td><strong>Prosjektstørrelse (m²)</strong></td><td>Areal der det er relevant (bygg, anlegg)</td><td><span class="opt">Anbefalt</span></td></tr>
+            <tr><td><strong>Byggherre</strong></td><td>Hvem som er eier / bestiller av prosjektet</td><td><span class="opt">Anbefalt</span></td></tr>
+            <tr><td><strong>Leveransested / adresse</strong></td><td>Prosjektadresse eller område</td><td><span class="opt">Valgfri</span></td></tr>
+            <tr><td><strong>Introduksjon til prosjekt</strong></td><td>3–6 setninger om oppdrag og leveranse. Støtter AI-oversettelse til engelsk.</td><td><span class="req">Påkrevd</span></td></tr>
+            <tr><td><strong>Referanseeier</strong></td><td>Ansvarlig person for referanseprosjektet i Flowcase</td><td><span class="opt">Anbefalt</span></td></tr>
+            <tr><td><strong>Land og avdeling</strong></td><td>Hvilken enhet i selskapet prosjektet tilhører</td><td><span class="opt">Anbefalt</span></td></tr>
+            <tr><td><strong>Egendefinerte etiketter</strong></td><td>Tagger / fagkompetanse – gjør prosjektet søkbart i tilbud</td><td><span class="req">Påkrevd</span></td></tr>
+          </tbody>
+        </table>
+        <div class="tip">
+          <div class="tip-icon">💡</div>
+          <div>Du kan importere eksisterende prosjektdata ved å bruke <em>Importer dine opprinnelige data</em> eller <em>Importer et dokument</em> øverst i editoren – praktisk for eldre prosjekter der informasjonen allerede finnes i Word eller PDF.</div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3>Koble CV-er til referanseprosjektet</h3>
+        <p>Nederst i referanseprosjektet finner du seksjonen <em>CV-er med dette prosjektet</em>. Her kan du:</p>
+        <ul class="steps">
+          <li>Skrive en <em>Offisiell prosjektbeskrivelse til CV-er</em> – denne teksten brukes som standard når prosjektet legges inn i en kollegas CV</li>
+          <li>Klikke <em>Legg til prosjekt i CV-er</em> for å knytte prosjektet til de ansatte som jobbet på det. Prosjektet vil da dukke opp som en prosjekterfaring i deres CV.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Vedlikeholde referanseprosjekter</h3>
+        <p>Vi anbefaler at referanseprosjektet opprettes i Flowcase allerede ved prosjektoppstart, og at det oppdateres underveis og ved avslutning. Da er all informasjon lett tilgjengelig og man slipper å rekonstruere detaljer i etterkant.</p>
+        <div class="note">
+          <div class="note-icon">ℹ️</div>
+          <div>Referanseprosjekter som ikke er lagt inn er tapt verdi i neste tilbud. Husk å sette status til <em>Klar til gjennomgang</em> – prosjekter som ligger som utkast er ikke søkbare.</div>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="padding: 20px 36px 32px;">
+      <div class="page-nav">
+        <button onclick="showTab(1)">← Forrige: Tilbud</button>
+        <span class="page-indicator">Side 3 av 4</span>
+        <button onclick="showTab(3)">Neste: Administratorer →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       KAPITTEL 4 – ADMINISTRATORER
+  ══════════════════════════════════════ -->
+  <div class="chapter" id="chapter3">
+    <div class="chapter-header">
+      <div class="chapter-number">4</div>
+      <div>
+        <h2>Flowcase-administratorer</h2>
+        <p>Kontakt en av disse ved spørsmål om tilgang, innstillinger eller feil i systemet</p>
+      </div>
+    </div>
+    <div class="chapter-body">
+
+      <table class="field-table">
+        <thead><tr><th>Navn</th><th>E-post</th></tr></thead>
+        <tbody>
+          <tr><td>Anders Nyhus</td><td><a href="mailto:ann@olavolsen.no">ann@olavolsen.no</a></td></tr>
+          <tr><td>Ane Bjerkebæk</td><td><a href="mailto:abj@olavolsen.no">abj@olavolsen.no</a></td></tr>
+          <tr><td>Eivind Henjum Sinding-Larsen</td><td><a href="mailto:esl@olavolsen.no">esl@olavolsen.no</a></td></tr>
+          <tr><td>Erik Bråtveit Holm</td><td><a href="mailto:ebh@olavolsen.no">ebh@olavolsen.no</a></td></tr>
+          <tr><td>Even Zachariassen Høyland</td><td><a href="mailto:evho@olavolsen.no">evho@olavolsen.no</a></td></tr>
+          <tr><td>Håkon Stenerud Andersen</td><td><a href="mailto:hsa@olavolsen.no">hsa@olavolsen.no</a></td></tr>
+          <tr><td>Kirsti Tønnessen</td><td><a href="mailto:ktv@olavolsen.no">ktv@olavolsen.no</a></td></tr>
+          <tr><td>Knut-Erik Østerlie Sivertsen</td><td><a href="mailto:knsi@olavolsen.no">knsi@olavolsen.no</a></td></tr>
+          <tr><td>Kristoffer Nevstad</td><td><a href="mailto:kne@olavolsen.no">kne@olavolsen.no</a></td></tr>
+          <tr><td>Lars Laukeland</td><td><a href="mailto:lla@olavolsen.no">lla@olavolsen.no</a></td></tr>
+          <tr><td>Magnus Engseth</td><td><a href="mailto:men@olavolsen.no">men@olavolsen.no</a></td></tr>
+          <tr><td>Morten Lynnebakken</td><td><a href="mailto:mly@olavolsen.no">mly@olavolsen.no</a></td></tr>
+          <tr><td>Nils Arne Rakstad</td><td><a href="mailto:nar@olavolsen.no">nar@olavolsen.no</a></td></tr>
+          <tr><td>Nora Johannesen</td><td><a href="mailto:nojo@olavolsen.no">nojo@olavolsen.no</a></td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:32px;margin-bottom:8px;font-size:1.05rem;color:#1a1a1a;">Rettigheter per brukerrolle</h3>
+      <p style="font-size:.88rem;color:#555;margin-bottom:12px;">Alle ansatte i Olav Olsen får rollen <em>Normal bruker</em> som standard. Tilleggsroller som Referanseansvarlig eller Tilbudsansvarlig tildeles ved behov. Kun administratorer kan endre brukerroller – ta kontakt med en av administratorene ovenfor dersom du trenger endret tilgang.</p>
+      <div>
+        <table style="border-collapse:collapse;font-size:.78rem;width:100%;table-layout:fixed;">
+          <thead>
+            <tr style="background:#005b96;color:#fff;">
+              <th style="padding:8px 10px;text-align:left;width:14%;">Brukerrolle</th>
+              <th style="padding:8px 4px;text-align:center;width:6.6%;">Endre/laste ned egen CV</th>
+              <th style="padding:8px 4px;text-align:center;width:6.6%;">Lese/laste ned CV-er</th>
+              <th style="padding:8px 4px;text-align:center;width:6.6%;">Søke etter data</th>
+              <th style="padding:8px 4px;text-align:center;width:6.6%;">Arbeide i tilbud</th>
+              <th style="padding:8px 4px;text-align:center;width:6.6%;">Endre andre CV-er</th>
+              <th style="padding:8px 4px;text-align:center;width:6.6%;">Opprette referanse­prosjekt­utkast</th>
+              <th style="padding:8px 4px;text-align:center;width:6.6%;">Lese/laste ned publiserte referanse­prosjekter</th>
+              <th style="padding:8px 4px;text-align:center;width:6.6%;">Endre referanse­prosjekter</th>
+              <th style="padding:8px 4px;text-align:center;width:6.6%;">Publisere referanse­prosjekter internt</th>
+              <th style="padding:8px 4px;text-align:center;width:6.6%;">Laste ned data­rapporter</th>
+              <th style="padding:8px 4px;text-align:center;width:6.6%;">Opprette nye brukere</th>
+              <th style="padding:8px 4px;text-align:center;width:6.6%;">Opprette nye kunder</th>
+              <th style="padding:8px 4px;text-align:center;width:6.6%;">Masterdata</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background:#f9f9f9;font-weight:600;">
+              <td style="padding:7px 10px;border-bottom:1px solid #e0e0e0;">Ekstern bruker</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;">✅</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+            </tr>
+            <tr style="background:#f9f9f9;font-weight:600;">
+              <td style="padding:7px 10px;border-bottom:1px solid #e0e0e0;">Normal bruker</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;">✅</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;">✅</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;">✅</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;">✅</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;">✅</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;font-size:.75rem;">Kun når referanseeier</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+            </tr>
+            <tr style="background:#fff;">
+              <td style="padding:7px 10px 7px 22px;border-bottom:1px solid #e0e0e0;color:#555;">└ Referanseansvarlig</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;">✅</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;">✅</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;">✅</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;">✅</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+            </tr>
+            <tr style="background:#fff;">
+              <td style="padding:7px 10px 7px 22px;border-bottom:1px solid #e0e0e0;color:#555;">└ Avdelingsansvarlig</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;font-size:.75rem;">I valgt avd./etikett</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;font-size:.75rem;">I valgt avd./etikett</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;font-size:.75rem;">I valgt avd./etikett</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;font-size:.75rem;">I valgt avd./etikett</td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e0e0e0;"></td>
+            </tr>
+            <tr style="background:#fff;">
+              <td style="padding:7px 10px 7px 22px;border-bottom:1px solid #e8e8e8;color:#555;">└ Tilbudsansvarlig</td>
+              <td style="text-align:center;border-bottom:1px solid #e8e8e8;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e8e8e8;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e8e8e8;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e8e8e8;">✅</td>
+              <td style="text-align:center;border-bottom:1px solid #e8e8e8;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e8e8e8;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e8e8e8;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e8e8e8;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e8e8e8;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e8e8e8;">✅</td>
+              <td style="text-align:center;border-bottom:1px solid #e8e8e8;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e8e8e8;"></td>
+              <td style="text-align:center;border-bottom:1px solid #e8e8e8;"></td>
+            </tr>
+            <tr style="background:#003d66;color:#fff;font-weight:600;">
+              <td style="padding:8px 10px;">Administrator</td>
+              <td style="text-align:center;">✅</td>
+              <td style="text-align:center;">✅</td>
+              <td style="text-align:center;">✅</td>
+              <td style="text-align:center;">✅</td>
+              <td style="text-align:center;">✅</td>
+              <td style="text-align:center;">✅</td>
+              <td style="text-align:center;">✅</td>
+              <td style="text-align:center;">✅</td>
+              <td style="text-align:center;">✅</td>
+              <td style="text-align:center;">✅</td>
+              <td style="text-align:center;">✅</td>
+              <td style="text-align:center;">✅</td>
+              <td style="text-align:center;">✅</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div style="padding: 20px 36px 32px;">
+      <div class="page-nav">
+        <button onclick="showTab(2)">← Forrige: Referanseprosjekter</button>
+        <span class="page-indicator">Side 4 av 4</span>
+        <button disabled>Neste →</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Dr. techn. Olav Olsen · Flowcase opplæringsside · Sist oppdatert august 2026
+</footer>
+
+<script>
+  function showTab(index) {
+    // Hide all chapters
+    document.querySelectorAll('.chapter').forEach(function(ch) {
+      ch.classList.remove('active');
+    });
+    // Deactivate all nav buttons
+    document.querySelectorAll('.nav button').forEach(function(btn) {
+      btn.classList.remove('active');
+    });
+    // Show selected chapter and activate button
+    document.getElementById('chapter' + index).classList.add('active');
+    document.getElementById('tab' + index).classList.add('active');
+    // Widen main for tab 4 (permissions table needs more space)
+    var main = document.querySelector('main');
+    if (index === 3) {
+      main.classList.add('wide');
+    } else {
+      main.classList.remove('wide');
+    }
+    // Scroll to top of nav
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Support URL hash on load (e.g. #administratorer)
+  window.addEventListener('DOMContentLoaded', function() {
+    var hash = window.location.hash;
+    var map = { '#cv': 0, '#tilbud': 1, '#referanse': 2, '#administratorer': 3 };
+    if (map[hash] !== undefined) {
+      showTab(map[hash]);
+    } else {
+      // Ensure normal width on default tab
+      document.querySelector('main').classList.remove('wide');
+    }
+  });
+</script>
+
+</body>
+</html>
